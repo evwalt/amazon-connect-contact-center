@@ -59,7 +59,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture diagr
 - AWS CLI configured with appropriate credentials
 - An Amazon Connect instance with a claimed phone number
 - **CDK deployment (recommended):** AWS CDK CLI (`npm install -g aws-cdk`) — automates contact flow and phone number association
-- **SAM deployment (original):** AWS SAM CLI (`brew install aws-sam-cli`) — deploys Lambda/DynamoDB/API; Connect wiring is manual
+- **SAM deployment (original):** AWS SAM CLI 1.174 or newer (`brew install aws-sam-cli`; older releases pass an npm flag that npm 12 rejects, so `sam build` fails) — deploys Lambda/DynamoDB/API; Connect wiring is manual
 
 ## Project Structure
 
