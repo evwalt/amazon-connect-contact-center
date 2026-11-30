@@ -53,7 +53,7 @@ export class VanityNumberStack extends cdk.Stack {
     const vanityConverter = new nodejs.NodejsFunction(this, 'VanityConverterFunction', {
       entry: path.join(REPO_ROOT, 'src/vanity-converter/handler.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.X86_64,
       timeout: cdk.Duration.seconds(10),
       environment: {
@@ -63,7 +63,7 @@ export class VanityNumberStack extends cdk.Stack {
         minify: false,
         sourceMap: true,
         target: 'es2020',
-        // @aws-sdk/* is available in the Node 20.x runtime; exclude from bundle
+        // @aws-sdk/* is available in the Node 24.x runtime; exclude from bundle
         // to keep the artifact small. Matches the intent of the SAM esbuild config.
         externalModules: ['@aws-sdk/*'],
       },
@@ -91,7 +91,7 @@ export class VanityNumberStack extends cdk.Stack {
     const recentCallers = new nodejs.NodejsFunction(this, 'RecentCallersFunction', {
       entry: path.join(REPO_ROOT, 'src/recent-callers/handler.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       architecture: lambda.Architecture.X86_64,
       timeout: cdk.Duration.seconds(10),
       environment: {

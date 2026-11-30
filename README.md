@@ -55,7 +55,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture diagr
 
 ## Prerequisites
 
-- Node.js 20.x
+- Node.js 24.x (current Active LTS, matching the Lambda `nodejs24.x` runtime)
 - AWS CLI configured with appropriate credentials
 - An Amazon Connect instance with a claimed phone number
 - **CDK deployment (recommended):** AWS CDK CLI (`npm install -g aws-cdk`) — automates contact flow and phone number association

@@ -4,7 +4,7 @@ This directory contains the CDK implementation of the same infrastructure define
 
 ## Prerequisites
 
-- Node.js 20.x
+- Node.js 24.x
 - AWS CLI configured with credentials for the target account
 - AWS CDK CLI: `npm install -g aws-cdk`
 - CDK bootstrap run once in the target account/region (see step 1 below)
@@ -144,10 +144,10 @@ npm run dev:web   # hot-reloading at http://localhost:5173
 | Contact flow: Set logging behavior | ❌ Not included | ✅ |
 | Contact flow: Set voice (Matthew) | ✅ | ✅ |
 | Phone number → flow association | Manual console step | ✅ Automated (`phoneNumberId` required) |
-| AWS SDK in Lambda bundle | Bundled by esbuild | Provided by Node.js 20.x runtime |
+| AWS SDK in Lambda bundle | Bundled by esbuild | Provided by Node.js 24.x runtime |
 | DynamoDB on stack delete | Deleted | Retained (`RemovalPolicy.RETAIN`) |
 
-**SDK bundling note:** SAM's esbuild config bundles `@aws-sdk/*` into the Lambda ZIP. The CDK stack excludes it and relies on the SDK built into the Node.js 20.x Lambda runtime. Both work correctly; the runtime SDK version may differ slightly from the one pinned in `package.json`, but the API surface used here is stable.
+**SDK bundling note:** SAM's esbuild config bundles `@aws-sdk/*` into the Lambda ZIP. The CDK stack excludes it and relies on the SDK built into the Node.js 24.x Lambda runtime. Both work correctly; the runtime SDK version may differ slightly from the one pinned in `package.json`, but the API surface used here is stable.
 
 ## Known behavior: duplicate contact flow names
 
