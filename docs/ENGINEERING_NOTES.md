@@ -1,4 +1,4 @@
-# Engineering Notes
+# Engineering notes
 
 This document covers process notes, struggles, shortcuts, and what I would have done differently with more time. It is written for a reviewer who wants to understand how I approached the problem, not just what I built.
 
@@ -23,9 +23,9 @@ The key decisions I had to lock before implementation:
 
 ---
 
-## Planned Shortcuts and Tradeoffs
+## Planned shortcuts and tradeoffs
 
-### Shortcuts Taken
+### Shortcuts taken
 
 **1. Fixed GSI partition key**
 The `TimestampIndex` GSI uses a fixed partition key (`gsiPk = "CALL"`) to enable sorted queries across all callers. This creates a hot partition at scale. Acceptable for a demo; a production system would use time-bucketed partition keys or a separate time-series design.
@@ -56,7 +56,7 @@ The API is exposed to the public internet without WAF rules. In production: WAF 
 
 ---
 
-## What I Would Do With More Time
+## What I would do with more time
 
 **Real-time web app updates**
 Currently the web app fetches on page load only — a reviewer has to reload after calling to see their result. The production pattern is API Gateway WebSocket or AWS AppSync subscriptions so the dashboard updates automatically when a new call arrives, without a reload. The current design was a deliberate simplicity tradeoff given the polling-on-load model is sufficient for a demo.

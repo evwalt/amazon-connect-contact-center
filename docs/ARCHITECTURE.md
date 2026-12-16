@@ -9,9 +9,9 @@
 - [Amazon Connect Setup (Manual Steps)](#amazon-connect-setup-manual-steps)
 - [Infrastructure](#infrastructure)
 
-## System Overview
+## System overview
 
-### Call Processing Flow
+### Call processing flow
 
 ```
 Caller (PSTN)
@@ -36,7 +36,7 @@ Play TTS prompt with vanity1, vanity2, vanity3
 Disconnect
 ```
 
-### Recent Callers Web App Flow
+### Recent callers web app flow
 
 ```
 Browser
@@ -54,11 +54,11 @@ Lambda: RecentCallers
 DynamoDB: VanityCallLog
 ```
 
-### Call Processing Architecture Diagram
+### Call processing architecture diagram
 
 ![Call Flow Architecture Diagram](screenshots/call-flow.png)
 
-### Recent Callers Web App Architecture Diagram
+### Recent callers web app architecture diagram
 
 ![Web App Flow Architecture Diagram](screenshots/web-app-flow.png)
 
@@ -133,11 +133,11 @@ HTTP API (not REST API) — lower cost, simpler configuration, no usage plans ne
 
 CORS is enabled (`AllowOrigins: *`) so the web app can call the API from a different origin (whether served from S3 or a local dev server).
 
-### Web App
+### Web app
 
 React + Vite + [Cloudscape Design System](https://cloudscape.design/). Deployed to an S3 static website endpoint for this assignment (`npm run deploy:web`); also runnable locally via `npm run dev:web`. Fetches `GET /callers` on load and displays the last 5 callers in a Cloudscape `Table`. The API URL is injected at build time via the `VITE_API_URL` environment variable (see `web/.env.example`).
 
-## Data Flow: Inbound Call
+## Data flow: Inbound call
 
 1. Caller dials the Connect number.
 2. Connect passes the call to the contact flow.
@@ -147,7 +147,7 @@ React + Vite + [Cloudscape Design System](https://cloudscape.design/). Deployed 
 6. Contact flow reads `vanity1`, `vanity2`, `vanity3` from Lambda response attributes and speaks them via TTS. If the Lambda throws or times out, routes to an error message instead.
 7. Contact flow disconnects.
 
-## Data Flow: Web App
+## Data flow: Web app
 
 1. Browser loads the dashboard (S3 endpoint or local dev server).
 2. React app sends `GET /callers` to the deployed API Gateway endpoint.
@@ -156,7 +156,7 @@ React + Vite + [Cloudscape Design System](https://cloudscape.design/). Deployed 
 5. Lambda returns JSON array of caller records.
 6. Browser renders results in a table.
 
-## Lambda Input/Output Contracts
+## Lambda input/output contracts
 
 ### VanityConverter — Input
 
@@ -228,7 +228,7 @@ The contact flow's error branch is triggered by Lambda invocation failures (exce
 }
 ```
 
-## Contact Flow Design
+## Contact flow design
 
 The contact flow source of truth is `infrastructure/contact-flow.json`, deployed via the CDK stack. It has the following structure:
 
@@ -255,7 +255,7 @@ The contact flow source of truth is `infrastructure/contact-flow.json`, deployed
 
 The TTS prompt references Connect external attributes `$.External.vanity1`, `$.External.vanity2`, and `$.External.vanity3` set by the Lambda response. The Lambda ARN is injected at deploy time via `Fn::Sub` so the JSON source file remains environment-agnostic.
 
-## Amazon Connect Setup
+## Amazon Connect setup
 
 **CDK path (recommended):** Steps 2–6 below are fully automated. Deploy with `CONNECT_INSTANCE_ID` and `CONNECT_PHONE_NUMBER_ID` set — the CDK stack creates the contact flow, adds the Lambda permission, and associates the phone number.
 

@@ -1,4 +1,4 @@
-# CDK Deployment
+# CDK deployment
 
 This directory contains the CDK implementation of the same infrastructure defined in `infrastructure/template.yaml` (SAM). Both deploy materially equivalent AWS resources. The CDK version additionally automates Amazon Connect contact flow creation and phone number association.
 

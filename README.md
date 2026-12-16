@@ -2,7 +2,7 @@
 
 A take-home assignment demonstrating an Amazon Connect contact flow that converts caller phone numbers to vanity numbers, stores and ranks results in DynamoDB, announces the top matches using Amazon Connect text-to-speech (Matthew voice), and exposes recent call activity through a Cloudscape React dashboard.
 
-## Quick Review
+## Quick review
 
 | Item | Value |
 |---|---|
@@ -21,7 +21,7 @@ A take-home assignment demonstrating an Amazon Connect contact flow that convert
 
 Call the number from any phone to hear 3 vanity options. Your call appears in the dashboard within seconds.
 
-## Assignment Coverage
+## Assignment coverage
 
 | | Requirement | Where |
 |---|---|---|
@@ -33,7 +33,7 @@ Call the number from any phone to hear 3 vanity options. Your call appears in th
 | ✅ | Struggles, shortcuts, and more-time items | [docs/ENGINEERING_NOTES.md](docs/ENGINEERING_NOTES.md) |
 | ✅ *bonus* | Architecture diagram | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [Screenshots](#screenshots) |
 
-## Table of Contents
+## Table of contents
 
 - [Quick Review](#quick-review)
 - [Highlights](#highlights)
@@ -61,7 +61,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture diagr
 - **CDK deployment (recommended):** AWS CDK CLI (`npm install -g aws-cdk`) — automates contact flow and phone number association
 - **SAM deployment (original):** AWS SAM CLI 1.174 or newer (`brew install aws-sam-cli`; older releases pass an npm flag that npm 12 rejects, so `sam build` fails) — deploys Lambda/DynamoDB/API; Connect wiring is manual
 
-## Project Structure
+## Project structure
 
 ```
 .
@@ -75,7 +75,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full architecture diagr
 └── scripts/                # Local dev helpers (demo-vanity)
 ```
 
-## Local Development
+## Local development
 
 ### 1. Install dependencies
 
@@ -167,7 +167,7 @@ npm run dev:web   # hot-reloading at http://localhost:5173
 
 To deploy to your own account, create an S3 bucket with static website hosting enabled and update the `deploy:web` script in `package.json` to reference your bucket name before running it.
 
-## Testing the Solution
+## Testing the solution
 
 1. Call **+1 (888) 213-1948** from any phone.
 2. Listen for 3 vanity number options. (The subscriber portion of this number contains two digits that have no telephone keypad letter mapping — vanity results will include literal digits in those positions. See [DECISIONS.md §1](docs/DECISIONS.md#1-defining-best-vanity-numbers) for the edge-case documentation.)

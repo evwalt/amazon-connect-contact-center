@@ -1,4 +1,4 @@
-# Design Decisions
+# Design decisions
 
 This document records the key decisions made during architecture and implementation, the alternatives considered, and the rationale for each choice. The goal is to make the thinking transparent — not just what was built, but why.
 
@@ -17,7 +17,7 @@ This document records the key decisions made during architecture and implementat
 
 ---
 
-## 1. Defining "Best" Vanity Numbers
+## 1. Defining "best" vanity numbers
 
 ### Decision
 
@@ -42,11 +42,11 @@ The top 5 by score are stored; the top 3 are spoken.
 - `primary = 10_000 + (7 × 10 + 1) − 0 = 10_071`
 - Ranks first; other 7-letter candidates without a full word score at most `70 + word_count`
 
-### Why This Formula
+### Why this formula
 
 The 10,000-point word-presence offset keeps any word-matching candidate strictly above all no-word candidates, regardless of digit penalties. Within each tier, longer single words beat shorter ones (memorability), and word count breaks further ties. The digit penalty discourages candidates where unavoidable `0`/`1` positions appear mid-word, since those positions cannot be converted to letters.
 
-### Alternatives Considered
+### Alternatives considered
 
 | Option | Rejected Because |
 |---|---|
@@ -55,7 +55,7 @@ The 10,000-point word-presence offset keeps any word-matching candidate strictly
 | ML/embedding-based memorability score | Massive over-engineering for a take-home assignment |
 | Phonetic scoring (Soundex/Metaphone) | Adds complexity; the dictionary-word presence signal is already phonetically sensible |
 
-### Edge Cases
+### Edge cases
 
 - **Digits 0 and 1** have no keypad letter mapping. If the subscriber number contains them, the corresponding position is treated as a literal digit and skipped during word search. The result may be a partial vanity string (e.g., `800-FL0WERS` with a zero in position).
 - **No words found**: Return the top 5 candidates by longest-run-of-alpha-characters, or the raw alpha substitution if no run exists. The contact flow still speaks 3 options — they may just be numeric-looking strings.
@@ -63,7 +63,7 @@ The 10,000-point word-presence offset keeps any word-matching candidate strictly
 
 ---
 
-## 2. Call Log vs. Upsert Design
+## 2. Call log vs. upsert design
 
 ### Decision
 
@@ -79,7 +79,7 @@ The call log grows unboundedly. In production, a TTL attribute would automatical
 
 ---
 
-## 3. DynamoDB Table Design
+## 3. DynamoDB table design
 
 ### Decision
 
@@ -88,7 +88,7 @@ Single table `VanityCallLog` with:
 - Base table PK: `callerNumber`, SK: `timestamp`
 - GSI `TimestampIndex`: fixed PK `gsiPk = "CALL"`, SK `timestamp`
 
-### Why Single Table
+### Why single table
 
 There is only one entity type (call records) and two access patterns (write by caller/time, read most recent). A single table is sufficient.
 
@@ -96,17 +96,17 @@ There is only one entity type (call records) and two access patterns (write by c
 
 The "last 5 callers" query needs records ordered by timestamp across all callers. Without a GSI, the only option is a full table scan sorted client-side — which works at small scale but is wrong in principle. The GSI with a fixed partition key enables a proper `Query` with `ScanIndexForward=false, Limit=5`.
 
-### Known Anti-Pattern
+### Known anti-pattern
 
 A fixed GSI partition key (`"CALL"`) creates a hot partition as call volume grows. Acceptable for this assignment. Production mitigation: time-bucketed partition key (e.g., `"CALL#2026-06"`) combined with a query that checks the current and previous bucket.
 
-### Alternative Considered
+### Alternative considered
 
 **Scan + client-side sort**: Simpler to implement. Rejected because it doesn't demonstrate correct DynamoDB query design and would fail at any meaningful scale.
 
 ---
 
-## 4. Language and Runtime
+## 4. Language and runtime
 
 ### Decision
 
@@ -119,7 +119,7 @@ Node.js 20.x for both Lambdas.
 - Straightforward for a take-home assignment with a single reviewer deploying it
 - The AWS SDK v3 for JavaScript has a clean DynamoDB DocumentClient
 
-### Alternatives Considered
+### Alternatives considered
 
 | Runtime | Rejected Because |
 |---|---|
@@ -129,27 +129,27 @@ Node.js 20.x for both Lambdas.
 
 ---
 
-## 5. IaC Tool: SAM (original) + CDK (recommended)
+## 5. IaC tool: SAM (original) + CDK (recommended)
 
 ### Decision
 
 AWS SAM was the initial deployment tool. AWS CDK (`infrastructure/cdk/`) is the final and recommended deployment path.
 
-### Why SAM Initially
+### Why SAM initially
 
 SAM is purpose-built for Lambda + API Gateway workloads. It requires less boilerplate than CDK for this scope and the `sam deploy --guided` flow is reviewer-friendly. CDK was initially deferred because it requires a bootstrap step and is more setup friction for a first-time deployer.
 
-### Why CDK Is Now Recommended
+### Why CDK is now recommended
 
 CDK automates everything SAM leaves manual: the contact flow is deployed from `infrastructure/contact-flow.json` via `AwsCustomResource`, the Lambda permission grant to Amazon Connect is automated, Set Voice and Set Logging are deployed as part of the flow definition, and the phone number is associated to the flow automatically. A reviewer running `cdk deploy` with `CONNECT_INSTANCE_ID` and `CONNECT_PHONE_NUMBER_ID` set needs no manual console steps. The SAM path remains available but requires manual Connect wiring after deploy (see `README.md`).
 
-### What Neither Stack Manages
+### What neither stack manages
 
 The web dashboard S3 bucket is provisioned outside both stacks (see §12).
 
 ---
 
-## 6. Web App: Cloudscape React + Vite
+## 6. Web app: Cloudscape React + Vite
 
 ### Decision
 
@@ -169,7 +169,7 @@ The dashboard is served over HTTP (S3 website endpoint). In production: S3 + Clo
 
 ---
 
-## 7. API Design: HTTP API vs. REST API
+## 7. API design: HTTP API vs. REST API
 
 ### Decision
 
@@ -185,7 +185,7 @@ CORS is explicitly configured on the HTTP API (`AllowOrigins: *`) to allow the l
 
 ---
 
-## 8. Vanity Number Scope: 7-Digit Subscriber Number Only
+## 8. Vanity number scope: 7-digit subscriber number only
 
 ### Decision
 
@@ -201,20 +201,20 @@ If the area code is `800`, `888`, `877`, `866`, `855`, `844`, or `833` (toll-fre
 
 ---
 
-## 9. Word List
+## 9. Word list
 
 ### Decision
 
 Embed a static JSON file of 1,553 common English words in the Lambda package, filtered to words of length 3–7 (matching the usable subscriber digit count). A separate blocklist JSON of 43 entries excludes offensive words.
 
-### Why Static File
+### Why static file
 
 - No runtime dependency on S3 or any external service
 - Deterministic: same input always produces the same output
 - Fast: loaded once at Lambda cold start into module scope, reused across warm invocations
 - Auditable: reviewers can inspect exactly which words are in scope
 
-### Word List Source
+### Word list source
 
 The word list is derived from public domain frequency word lists (e.g., SCOWL at a common-word frequency threshold). Only words composed of letters A–Z (no hyphens, apostrophes, or accents) are included.
 
@@ -224,7 +224,7 @@ A smaller word list may miss valid vanity candidates that a larger dictionary wo
 
 ---
 
-## 10. Connect Lambda Timeout
+## 10. Connect Lambda timeout
 
 ### Decision
 
@@ -236,7 +236,7 @@ Amazon Connect's maximum Lambda invocation timeout is 8 seconds. Setting the Lam
 
 ---
 
-## 11. Store 5, Speak 3
+## 11. Store 5, speak 3
 
 ### Decision
 
@@ -248,22 +248,22 @@ Storing more than is immediately surfaced is a standard pattern: the presentatio
 
 ---
 
-## 12. Dashboard Hosting: S3 HTTP vs. CloudFront + HTTPS
+## 12. Dashboard hosting: S3 HTTP vs. CloudFront + HTTPS
 
 ### Decision
 
 Host the dashboard on an S3 static website endpoint (HTTP only). The bucket is provisioned outside either stack and deployed with `npm run deploy:web`, which targets the author's account-specific bucket.
 
-### Why Not CloudFront
+### Why not CloudFront
 
 Adding CloudFront would require a distribution, an ACM certificate (with DNS validation), and an origin access control policy — none of which is the focus of this assignment. The incremental complexity is significant relative to the benefit.
 
 The dashboard contains no authentication, no PII, and performs no sensitive operations. The only data it exposes is vanity number mappings — the same data spoken aloud by the IVR. HTTP is an acceptable risk for a demo deployment.
 
-### Why Not Stack-Managed S3
+### Why not stack-managed S3
 
 Even with CDK available, the dashboard S3 bucket was intentionally kept outside both stacks to avoid coupling the backend deployment (which a reviewer can fully reproduce) to an S3 bucket that is tied to the author's account. The `deploy:web` script is not portable as-is; a reviewer deploying into their own account must create a bucket manually and update the script. The production path — CDK managing the bucket, CloudFront distribution, and ACM certificate together — is the right solution but was deferred as out of scope for a demo deployment.
 
-### Production Path
+### Production path
 
 S3 + CloudFront + ACM via CDK, with HTTPS enforced and a custom domain. CloudFront also provides edge caching, WAF integration, and a clean URL — none of which is needed for a reviewer demo.
